@@ -59,6 +59,13 @@ def screen(name):
           "$g=[Drawing.Graphics]::FromImage($i); $g.CopyFromScreen($b.Left,$b.Top,0,0,$i.Size); $i.Save($env:TO)", TO=os.path.join(PICTURES, name + ".png"))
 
 
+def paper(page, name):
+    """A picture of a whole page, as Edge shows it."""
+    os.makedirs(PICTURES, exist_ok=True)
+    edge = os.path.join(os.environ["ProgramFiles(x86)"], "Microsoft", "Edge", "Application", "msedge.exe")
+    subprocess.run([edge, "--headless", "--user-data-dir=" + os.path.join(WORK, "edge"), "--window-size=1000,2100", "--screenshot=" + os.path.join(PICTURES, name + ".png"), "file:///" + page.replace(os.sep, "/").replace(" ", "%20")], capture_output=True, timeout=60)
+
+
 def lab_trial(program):
     here = lab()
     for name, want in (("all", "all"), ("some", "centre,guard,desk")):
@@ -137,6 +144,7 @@ def links(folder):
 
 
 def real(program):
+    subprocess.run(["reg", "add", r"HKLM\SOFTWARE\Policies\Microsoft\Edge", "/v", "HideFirstRunExperience", "/t", "REG_DWORD", "/d", "1", "/f"], check=True, capture_output=True)  # no welcome of Edge over the pictures
     documents, desktop = [x.strip() for x in shell("[Environment]::GetFolderPath('MyDocuments'); [Environment]::GetFolderPath('Desktop')").split(NL)[:2]]
     vault, tools = os.path.join(documents, "Second Brain"), os.path.join(documents, "Second Brain tools")
     print("documents:", documents, "desktop:", desktop)
@@ -152,8 +160,9 @@ def real(program):
 
     zipped = os.path.join(WORK, "Tải về", "Second Brain installer 1.0.0.zip")  # as it comes from the download
     os.makedirs(os.path.dirname(zipped))
-    with zipfile.ZipFile(zipped, "w", zipfile.ZIP_DEFLATED) as z:
-        z.write(program, "Second Brain installer 1.0.0/Second Brain installer.exe")
+    sys.path.insert(0, ROOT)
+    from pack import pack
+    check(pack(program, os.path.dirname(zipped)) == zipped, "the ZIP is packed as for the download")
     shell("Expand-Archive -LiteralPath $env:A -DestinationPath $env:B", A=zipped, B=zipped[:-4])
     program = glob.glob(os.path.join(glob.escape(zipped[:-4]), "*", "*.exe"))[0]
 
@@ -165,7 +174,6 @@ def real(program):
     s = ask(address, "state")
     check(s["Vaults"] == [vault], "the vault is found", s["Vaults"])
     check(bool(s["Python"]), "a Python is found: " + s["Python"])
-    check("thonny" in s["Python"].lower(), "it is the one from Thonny", glob.glob(os.path.join(os.environ["LOCALAPPDATA"], "Programs", "Thonny", "*.exe")))
     ask(address, "install", {"Vault": vault, "Want": [u["ID"] for u in s["Upgrades"]]})
     s = finished(address)
     check(s.get("Done") and not s.get("Error"), "everything is installed", json.dumps(s, ensure_ascii=False)[:3000])
@@ -176,9 +184,12 @@ def real(program):
     backup = (s.get("Done") or {}).get("Backup")
     check(backup and not any("secret" in n for n in zipfile.ZipFile(backup).namelist()), "the backup does not follow the junction")
 
+    paper(os.path.join(tools, "START HERE.html"), "page START HERE")
+    paper(os.path.join(os.path.dirname(program), "Guide.html"), "page Guide")
     found = links(tools)
     print(NL.join(f"  {x['Name']}: {x['Target']} {x['Arguments']}" for x in found), flush=True)
     check(len(found) >= 9, f"{len(found)} shortcuts")
+    check(all("\\Thonny\\" in x["Target"] for x in found if x["Target"].endswith("pythonw.exe")), "the Python in them is the one inside Thonny")
     for x in found + links(desktop):
         if x["Name"].startswith("Second Brain tools") or x in found:
             check(os.path.exists(x["Target"]) and all(os.path.exists(a) for a in x["Arguments"].split('"')[1::2]), f"{x['Name']} points to something that is there", x)
@@ -188,11 +199,12 @@ def real(program):
         if not x["Target"].lower().endswith("pythonw.exe"):
             continue
         old = {p["ProcessId"] for p in processes("pythonw.exe")}
-        os.startfile(os.path.join(tools, x["Name"]))
-        seen = until(lambda: [p for p in processes("pythonw.exe") if p["ProcessId"] not in old and p["Title"]], 25)
-        time.sleep(1)
+        pages = {p["Title"] for p in processes("msedge.exe")}
+        os.startfile(os.path.join(tools, x["Name"]))  # some open a window of their own, others a page in the browser
+        seen = until(lambda: [p for p in processes("pythonw.exe") if p["ProcessId"] not in old and p["Title"]] or [p for p in processes("msedge.exe") if p["Title"] not in pages and "Untitled" not in p["Title"] and "New tab" not in p["Title"]], 30)
+        time.sleep(2)
         screen("tool " + x["Name"][:-4])
-        check(bool(seen), f"{x['Name']} opens a window: " + (seen[0]["Title"] if seen else ""), processes("pythonw.exe"))
+        check(bool(seen), f"{x['Name']} opens: " + (seen[0]["Title"] if seen else ""), processes("pythonw.exe") + processes("msedge.exe"))
         for p in processes("pythonw.exe"):
             if p["ProcessId"] not in old:
                 kill(p["ProcessId"])

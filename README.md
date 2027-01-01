@@ -15,6 +15,7 @@ The tools themselves are in `payload/` as they were released.
 Needs Go 1.27, nothing else.
 
     sh build.sh                    builds "Second Brain installer.exe"
+    python3 pack.py EXE FOLDER     packs the ZIP for the download
     sh test.sh                     runs the tests in six groups side by side
     python check/run.py lab EXE    installs and undoes everything in the vault test lab
     python check/run.py page EXE   walks through the page in Edge (Windows, Node)

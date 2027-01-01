@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Brain installer: guide</title>
+<style>
+:root { color-scheme: light dark; --bg: #fff; --text: #1b222b; --soft: #5a6573; --line: #dbe0e7; }
+@media (prefers-color-scheme: dark) { :root { --bg: #15191e; --text: #e4e9ee; --soft: #9eaab7; --line: #313942; } }
+body { max-width: 46rem; margin: 0 auto; padding: 2.2rem 1.5rem; background: var(--bg); color: var(--text); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+h1 { margin: 0 0 .3rem; line-height: 1.2; } h2 { margin: 1.5rem 0 .4rem; font-size: 1.15rem; }
+p { margin: .4rem 0; } ol, ul { margin: .3rem 0; padding-left: 1.4rem; } li { margin: .35rem 0; }
+.soft { color: var(--soft); }
+@media print { body { padding: 0; font-size: 11pt; } }
+</style>
+</head>
+<body>
+<h1>Second Brain installer</h1>
+<p class="soft">Version 1.0.0. It adds your finished tools beside your vault, and can take all of them away again.</p>
+
+<h2>Install</h2>
+<ol>
+<li>Close Obsidian, and let no Claude chat work in the vault for these few minutes.</li>
+<li>Right-click the ZIP, choose <strong>Extract All</strong>, and open the new folder.</li>
+<li>Double-click <strong>Second Brain installer</strong>. Windows may say that it protected your PC, because the program is new and not signed. Choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+<li>Check the path of your vault, leave the ticks as they are, and press <strong>Back up and install</strong>.</li>
+<li>Do the short list that appears at the end. It is also saved as <strong>START HERE</strong>, in the folder that the new desktop shortcut "Second Brain tools" opens.</li>
+</ol>
+<p>Nothing else has to be installed. The tools that need Python use the one inside Thonny. If Thonny is not found, the window says so, and you can add those tools later.</p>
+
+<h2>What it does</h2>
+<ul>
+<li>It copies the whole vault into one ZIP and compares every file with the original. If that fails, it stops there.</li>
+<li>It puts the tools in <strong>Documents\Second Brain tools</strong> and the shared desk in <strong>Documents\Claude desk</strong>.</li>
+<li>It writes nothing into the vault. A tool changes notes only later, when you use it and press its button for that.</li>
+<li>The simulator, the importer and the book are not ticked. They wait for your ten numbers and for a real export.</li>
+</ul>
+
+<h2>Undo</h2>
+<p>Open <strong>Add tools or undo</strong> in the tools folder, then <strong>Undo</strong>. There are two ways:</p>
+<ul>
+<li><strong>Take the tools away.</strong> Your vault stays as it is. This is usually enough.</li>
+<li><strong>Take the tools away and put the vault back.</strong> First it lists every note that you changed since the backup. Then it saves the vault as it is now in a second backup, and only after that it puts the old one back.</li>
+</ul>
+<p>Files of your own between the tools, and the desk once you have used it, always stay. Skills that you uploaded in the Claude app have to be removed there.</p>
+
+<h2>If something goes wrong</h2>
+<ul>
+<li><strong>It was stopped, or the laptop switched off:</strong> start it again. It offers to go on or to undo.</li>
+<li><strong>A file is in use:</strong> it names the file. Close that program and press the button again.</li>
+<li><strong>Windows shows no "Run anyway":</strong> leave it, and show a picture of the message to Claude. Nothing was changed.</li>
+<li><strong>You want one note back:</strong> open the ZIP in <strong>Documents\Second Brain backups</strong> and copy the note out. It is an ordinary ZIP.</li>
+</ul>
+
+<h2>Not tried yet</h2>
+<p>It was tested on made-up vaults, on a Windows machine with Edge and Thonny. It has not run on your laptop, on your real vault, beside an open Obsidian or with your Claude app.</p>
+</body>
+</html>
