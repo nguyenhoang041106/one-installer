@@ -63,11 +63,12 @@ def lab_trial(program):
     here = lab()
     for name, want in (("all", "all"), ("some", "centre,guard,desk")):
         t = os.path.join(WORK, "trial " + name)
-        only = [] if name == "all" else ["--only", "once", "twice", "undo-later", "odd"]
         for undo in ("tools", "vault") if name == "all" else ("tools",):
+            # the undo with the vault takes back what was written later, which is what it says; undo_test.go checks that it is kept
+            only = ["--only", "once", "undo", "odd", "stopped"] if undo == "vault" else [] if name == "all" else ["--only", "once", "twice", "undo-later", "odd"]
             r = subprocess.run([PY, here, "try", t + undo, "--rules", os.path.join(ROOT, "upgrade-rules.json"), *only,
                                 "--run", f'"{program}" -home "{{work}}/Nguyễn Hoàng" -vault "{{vault}}" -install {want}',
-                                "--undo", f'"{program}" -home "{{work}}/Nguyễn Hoàng" -undo {undo}'], capture_output=True, timeout=800, cwd=WORK)
+                                "--undo", f'"{program}" -home "{{work}}/Nguyễn Hoàng" -vault "{{vault}}" -undo {undo}'], capture_output=True, timeout=800, cwd=WORK)
             said = (r.stdout + r.stderr).decode("utf-8", "replace")
             check(r.returncode in (0, 1) and "No damage" in said or r.returncode == 0, f"vault test lab, {name}, undo {undo}: code {r.returncode}", said)
             print(said[said.find("LOOK AT"):] if r.returncode else "", flush=True)

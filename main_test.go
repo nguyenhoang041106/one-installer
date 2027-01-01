@@ -31,7 +31,7 @@ func madeUp(t *testing.T) string {
 		".smart-env/multi/index.ajson":    "x",
 		".git/HEAD":                       "ref: refs/heads/main\n",
 		".git/objects/aa/bbccdd":          "packed",
-		"tools/" + strings.Repeat("long folder name ", 6) + "/" + strings.Repeat("long file name ", 9) + ".md": "far down\n",
+		"tools/" + strings.TrimSpace(strings.Repeat("long folder name ", 6)) + "/" + strings.TrimSpace(strings.Repeat("long file name ", 9)) + ".md": "far down\n",
 	} {
 		put(t, vault, name, text)
 	}
