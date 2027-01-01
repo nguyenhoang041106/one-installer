@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Brain tools</title>
+<style>
+:root { color-scheme: light dark; --bg: #fff; --text: #1b222b; --soft: #5a6573; --line: #dbe0e7; --side: #f4f6f9; --accent: #24527e; }
+@media (prefers-color-scheme: dark) { :root { --bg: #15191e; --text: #e4e9ee; --soft: #9eaab7; --line: #313942; --side: #1c2127; --accent: #92bfe9; } }
+body { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.5rem; background: var(--bg); color: var(--text); font: 16px/1.55 "Segoe UI", system-ui, sans-serif; overflow-wrap: anywhere; }
+h1 { margin: 0 0 .4rem; line-height: 1.2; } h2 { margin: 2rem 0 .6rem; font-size: 1.15rem; } h3 { margin: 0; font-size: 1rem; }
+a { color: var(--accent); } p { margin: .35rem 0; }
+article, li.step { padding: 12px 0; border-top: 1px solid var(--line); }
+.soft { color: var(--soft); font-size: .92rem; }
+</style>
+</head>
+<body>
+<h1>Second Brain tools</h1>
+<p>Double-click a shortcut in this folder to start a tool. Nothing was written into your vault.</p>
+{{if .Steps}}<h2>What only you can do</h2>
+<ol>{{range .Steps}}<li class="step"><strong>{{.Title}}</strong><br>{{.Text}}{{if eq .Open "skills"}} The files are in <a href="Skills%20to%20upload/">Skills to upload</a>.{{end}}</li>
+{{end}}</ol>{{end}}
+<h2>Your tools</h2>
+{{range .Tools}}<article><h3>{{.Name}} <span class="soft">{{.Version}}</span></h3>
+<p>{{.Does}}</p><p class="soft">{{.First}}</p>
+<p class="soft">{{if .Guide}}<a href="{{.Guide}}">Guide with pictures</a> · {{end}}<a href="{{.Folder}}">Folder</a></p></article>
+{{end}}
+{{if not .Python}}<p><strong>Thonny was not found.</strong> Tools that need it have no shortcut yet. Install Thonny, open "Add tools or undo" and press the button again.</p>{{end}}
+<h2>Add a tool, or undo everything</h2>
+<p>Open the shortcut <strong>Add tools or undo</strong> in this folder. Before an undo it shows what changed in your notes since the backup, and it keeps a second copy of everything.</p>
+<p class="soft">Your vault: {{.Vault}}<br>The vault before the first install: {{.Backup}}<br>All backups: {{.Backups}}</p>
+<p class="soft">Written by the Second Brain installer {{.Version}}</p>
+</body>
+</html>
