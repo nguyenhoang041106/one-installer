@@ -157,8 +157,16 @@ func TestAnUndoStoppedAnywhereCanGoOn(t *testing.T) {
 	if err := os.CopyFS(start, os.DirFS(a.places.Home)); err != nil {
 		t.Fatal(err)
 	}
-	_, all := stopAt(t, a.places.Home, "undo", 1<<30)
-	same(t, "the vault after an undo", withoutGit(before), withoutGit(picture(t, vault)))
+	// Counted on a copy, like the others: on Windows a copy loses the mark "read-only", so it takes fewer steps.
+	whole := filepath.Join(t.TempDir(), "home")
+	if err := os.CopyFS(whole, os.DirFS(start)); err != nil {
+		t.Fatal(err)
+	}
+	moveRecord(t, whole, a.places.Home)
+	_, all := stopAt(t, whole, "undo", 1<<30)
+	same(t, "the vault after an undo", withoutTimes(withoutGit(before)), withoutTimes(withoutGit(picture(t, filepath.Join(whole, "Documents", "Second Brain")))))
+	stopAt(t, a.places.Home, "undo", 1<<30)
+	same(t, "the vault after an undo in place", withoutGit(before), withoutGit(picture(t, vault)))
 	t.Logf("%d steps", all)
 	for _, n := range points(all) {
 		t.Run(strconv.Itoa(n), func(t *testing.T) {

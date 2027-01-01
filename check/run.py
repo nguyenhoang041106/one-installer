@@ -94,10 +94,11 @@ def kill(pid):
 
 
 def until(what, limit=60):
-    for _ in range(limit * 2):
+    end = time.monotonic() + limit
+    while time.monotonic() < end:
         if r := what():
             return r
-        time.sleep(0.5)
+        time.sleep(0.3)
     return None
 
 
@@ -163,7 +164,8 @@ def real(program):
     screen("real 1 first window")
     s = ask(address, "state")
     check(s["Vaults"] == [vault], "the vault is found", s["Vaults"])
-    check(bool(s["Python"]), "Thonny's Python is found: " + s["Python"])
+    check(bool(s["Python"]), "a Python is found: " + s["Python"])
+    check("thonny" in s["Python"].lower(), "it is the one from Thonny", glob.glob(os.path.join(os.environ["LOCALAPPDATA"], "Programs", "Thonny", "*.exe")))
     ask(address, "install", {"Vault": vault, "Want": [u["ID"] for u in s["Upgrades"]]})
     s = finished(address)
     check(s.get("Done") and not s.get("Error"), "everything is installed", json.dumps(s, ensure_ascii=False)[:3000])
