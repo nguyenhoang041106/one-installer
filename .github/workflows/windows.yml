@@ -9,7 +9,10 @@ on:
         description: Which groups, as a list
         default: '["tests","stops","lab","page","real"]'
 permissions:
-  contents: read
+  contents: write # only for the branches with pictures
+concurrency:
+  group: windows
+  cancel-in-progress: true
 jobs:
   check:
     strategy:
@@ -52,9 +55,10 @@ jobs:
       - name: Check
         if: contains('lab page real', matrix.group)
         run: python check/run.py ${{ matrix.group }} "Second Brain installer.exe"
-      - uses: actions/upload-artifact@v4
+      - name: Keep the pictures on their own branch
         if: always() && contains('page real', matrix.group)
-        with:
-          name: pictures-${{ matrix.group }}
-          path: pictures
-          retention-days: 5
+        run: |
+          test -d pictures || exit 0
+          cd pictures && git init -q -b "pictures-${{ matrix.group }}" . && git add -A
+          git -c user.name="Nguyễn Hoàng" -c user.email="346191362+nguyenhoang041106@users.noreply.github.com" commit -qm "Pictures of run ${{ github.run_id }} [skip ci]"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD
