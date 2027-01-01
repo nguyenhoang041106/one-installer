@@ -8,6 +8,9 @@ on:
       groups:
         description: Which groups, as a list
         default: '["tests","stops","lab","page","real"]'
+      only:
+        description: Which Go tests the group stops runs
+        default: Stopped
 permissions:
   contents: write # only for the branches with pictures
 concurrency:
@@ -40,7 +43,7 @@ jobs:
         run: go vet . && go test -v -skip 'Stopped' . | grep -v '^=== '
       - name: Go tests that stop the program in the middle
         if: matrix.group == 'stops'
-        run: go test -v -timeout 20m -run 'Stopped' . | grep -v '^=== '
+        run: go test -v -timeout 20m -run '${{ inputs.only || 'Stopped' }}' . | grep -v '^=== '
       - name: Build the program
         if: contains('lab page real', matrix.group)
         run: sh build.sh && sha256sum "Second Brain installer.exe"

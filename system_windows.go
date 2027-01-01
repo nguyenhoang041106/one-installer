@@ -210,6 +210,21 @@ func (c *com) call(n int, args ...uintptr) error {
 	return nil
 }
 
+func newLink() (link *com, err error) {
+	class := syscall.GUID{Data1: 0x00021401, Data4: [8]byte{0xC0, 0, 0, 0, 0, 0, 0, 0x46}}
+	shellLink := syscall.GUID{Data1: 0x000214F9, Data4: [8]byte{0xC0, 0, 0, 0, 0, 0, 0, 0x46}}
+	if r, _, _ := coCreateInstance.Call(uintptr(unsafe.Pointer(&class)), 0, 1, uintptr(unsafe.Pointer(&shellLink)), uintptr(unsafe.Pointer(&link))); int32(r) < 0 {
+		return nil, syscall.Errno(uint32(r))
+	}
+	return link, nil
+}
+
+// as asks for another interface of the same thing.
+func (c *com) as(id *syscall.GUID) (other *com, err error) {
+	err = c.call(0, uintptr(unsafe.Pointer(id)), uintptr(unsafe.Pointer(&other)))
+	return other, err
+}
+
 // makeLink writes a shortcut.
 func makeLink(p string, l Link) error {
 	if err := touch("write", p); err != nil {
@@ -223,12 +238,9 @@ func makeLink(p string, l Link) error {
 	if r, _, _ := coInitializeEx.Call(0, 2); int32(r) >= 0 {
 		defer coUninitialize.Call()
 	}
-	class := syscall.GUID{Data1: 0x00021401, Data4: [8]byte{0xC0, 0, 0, 0, 0, 0, 0, 0x46}}
-	shellLink := syscall.GUID{Data1: 0x000214F9, Data4: [8]byte{0xC0, 0, 0, 0, 0, 0, 0, 0x46}}
-	persistFile := syscall.GUID{Data1: 0x0000010B, Data4: [8]byte{0xC0, 0, 0, 0, 0, 0, 0, 0x46}}
-	var link, file *com
-	if r, _, _ := coCreateInstance.Call(uintptr(unsafe.Pointer(&class)), 0, 1, uintptr(unsafe.Pointer(&shellLink)), uintptr(unsafe.Pointer(&link))); int32(r) < 0 {
-		return syscall.Errno(uint32(r))
+	link, err := newLink()
+	if err != nil {
+		return err
 	}
 	defer link.call(2)
 	// SetDescription 7, SetWorkingDirectory 9, SetArguments 11, SetPath 20
@@ -246,7 +258,8 @@ func makeLink(p string, l Link) error {
 			return err
 		}
 	}
-	if err := link.call(0, uintptr(unsafe.Pointer(&persistFile)), uintptr(unsafe.Pointer(&file))); err != nil {
+	file, err := link.as(&syscall.GUID{Data1: 0x0000010B, Data4: [8]byte{0xC0, 0, 0, 0, 0, 0, 0, 0x46}}) // IPersistFile
+	if err != nil {
 		return err
 	}
 	defer file.call(2)
