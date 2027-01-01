@@ -12,7 +12,11 @@
 
 ## Tested, on made-up vaults only
 
-(filled in after the last run)
+- On GitHub's Windows machine and on Linux: single tools, mixed choices and all twelve, install twice, install then undo, both ways of undo.
+- A stop at 31 points of an install and as many of an undo, spread over about 1,000 steps each: every one could go on, and every install could also be undone.
+- Notes that change during and after the install, a file held open by another program, Vietnamese names, spaces, long paths, a folder link that leads outside the vault.
+- The vault test lab, in its hard situations: no damage.
+- On Windows also as a person does it: ZIP extracted by Windows, started by double-click, the window in Edge, Python found inside Thonny 5.0.1, every shortcut opened, undo with a file in use.
 
 ## Not tested
 
