@@ -202,6 +202,10 @@ func keys(root syscall.Handle, path string) (out []string) {
 // The two interfaces of a shortcut, as lists of functions in the order that Windows fixes.
 type com struct{ table *[24]uintptr }
 
+// The next line keeps what the arguments point to in one place. Without it Go
+// may move a variable during the call, and Windows writes where it was before.
+//
+//go:uintptrescapes
 func (c *com) call(n int, args ...uintptr) error {
 	r, _, _ := syscall.SyscallN(c.table[n], append([]uintptr{uintptr(unsafe.Pointer(c))}, args...)...)
 	if int32(r) < 0 {
